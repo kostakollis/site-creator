@@ -1,0 +1,181 @@
+{
+  "name": "SMB Lead Autopilot v1 (Webhook -> Telegram + Sheets + Auto-Reply)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-capture",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook: Lead Capture",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "rodo-check",
+              "leftValue": "={{ $json.body.rodoConsent }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            },
+            {
+              "id": "contact-check",
+              "leftValue": "={{ $json.body.phone || $json.body.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "validate-lead",
+      "name": "IF: Valid & RODO",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.OWNER_TELEGRAM_CHAT_ID }}",
+        "text": "=🔔 *Nowe zapytanie ze strony!*\n\n👤 *Imię:* {{ $json.body.name || 'Nie podano' }}\n📞 *Telefon:* {{ $json.body.phone || 'Brak' }}\n📧 *Email:* {{ $json.body.email || 'Brak' }}\n📌 *Temat:* {{ $json.body.service || 'Ogólne' }}\n💬 *Wiadomość:* {{ $json.body.message || '-' }}\n\n🌐 *Źródło:* {{ $json.body.sourceUrl || 'Landing Page' }}\n🕒 *Czas:* {{ $now.format('yyyy-MM-dd HH:mm') }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "telegram-notify",
+      "name": "Telegram: Notify Owner",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [740, 180]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leady"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "Imie": "={{ $json.body.name }}",
+            "Telefon": "={{ $json.body.phone }}",
+            "Email": "={{ $json.body.email }}",
+            "Usluga": "={{ $json.body.service }}",
+            "Wiadomosc": "={{ $json.body.message }}",
+            "Zrodlo": "={{ $json.body.sourceUrl }}"
+          }
+        }
+      },
+      "id": "sheets-log",
+      "name": "Google Sheets: Log Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [740, 340]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"message\": \"Dziękujemy! Otrzymaliśmy Twoje zgłoszenie i skontaktujemy się najszybciej jak to możliwe.\" }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "respond-ok",
+      "name": "Respond: 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1000, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": false, \"message\": \"Wymagana zgoda RODO oraz numer telefonu lub e-mail.\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "respond-error",
+      "name": "Respond: 400 Bad Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [740, 500]
+    }
+  ],
+  "connections": {
+    "Webhook: Lead Capture": {
+      "main": [
+        [
+          {
+            "node": "IF: Valid & RODO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Valid & RODO": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Notify Owner",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets: Log Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: 400 Bad Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: Notify Owner": {
+      "main": [
+        [
+          {
+            "node": "Respond: 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../data/site.config";
+---
+
+<BaseLayout title={`Polityka prywatności | ${siteConfig.brand.shortName}`}>
+  <section class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+      Polityka prywatności i klauzula RODO
+    </h1>
+
+    <div class="mt-6 space-y-5 text-sm leading-relaxed text-slate-700 sm:text-base">
+      <p>
+        <strong>1. Administrator danych osobowych</strong><br />
+        Administratorem Twoich danych osobowych jest{" "}
+        <strong>{siteConfig.legal.administratorName}</strong>, z siedzibą pod adresem:{" "}
+        {siteConfig.brand.address}, {siteConfig.brand.postalCode}. Kontakt z administratorem:{" "}
+        <a href={`mailto:${siteConfig.legal.rodoEmail}`} class="underline">
+          {siteConfig.legal.rodoEmail}
+        </a>.
+      </p>
+
+      <p>
+        <strong>2. Cel i podstawa przetwarzania danych</strong><br />
+        Dane podane w formularzu kontaktowym (imię, numer telefonu, adres e-mail, opis sprawy)
+        przetwarzane są wyłącznie w celu udzielenia odpowiedzi na przesłane zapytanie oraz
+        umówienia ewentualnej konsultacji (art. 6 ust. 1 lit. a oraz lit. f RODO).
+      </p>
+
+      <p>
+        <strong>3. Okres przechowywania danych</strong><br />
+        Dane przechowywane są przez okres niezbędny do obsługi zapytania lub do czasu cofnięcia
+        zgody, nie dłużej niż jest to wymagane przepisami prawa.
+      </p>
+
+      <p>
+        <strong>4. Twoje prawa</strong><br />
+        Masz prawo dostępu do treści swoich danych, ich sprostowania, usunięcia, ograniczenia
+        przetwarzania oraz wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (PUODO).
+      </p>
+    </div>
+
+    <div class="mt-10">
+      <a
+        href="/"
+        class="inline-flex items-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+      >
+        ← Wróć na stronę główną
+      </a>
+    </div>
+  </section>
+</BaseLayout>

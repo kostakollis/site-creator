@@ -1,0 +1,212 @@
+---
+import { siteConfig } from "../data/site.config";
+---
+
+<section id="kontakt" class="border-t border-slate-200 bg-white">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12">
+    <!-- Left: Direct Contact + Google Maps -->
+    <div class="lg:col-span-5">
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        {siteConfig.contact.heading}
+      </h2>
+      <p class="mt-3 text-base text-slate-600">
+        {siteConfig.contact.subheading}
+      </p>
+
+      <div class="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm">
+        <div>
+          <p class="font-semibold text-slate-900">Adres</p>
+          <p class="text-slate-600">
+            {siteConfig.brand.address}, {siteConfig.brand.postalCode}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-semibold text-slate-900">Telefon</p>
+          <a href={siteConfig.brand.phoneHref} class="font-medium text-amber-800 hover:underline">
+            {siteConfig.brand.phone}
+          </a>
+        </div>
+
+        <div>
+          <p class="font-semibold text-slate-900">E-mail</p>
+          <a href={`mailto:${siteConfig.brand.email}`} class="font-medium text-amber-800 hover:underline">
+            {siteConfig.brand.email}
+          </a>
+        </div>
+
+        <div>
+          <p class="font-semibold text-slate-900">Godziny kontaktu</p>
+          <p class="text-slate-600">{siteConfig.brand.hours}</p>
+        </div>
+      </div>
+
+      <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200">
+        <iframe
+          title={`Mapa dojazdu — ${siteConfig.brand.name}`}
+          src={`https://maps.google.com/maps?q=${siteConfig.brand.googleMapsEmbedQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+          class="h-56 w-full border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </div>
+
+    <!-- Right: Lead Capture Form (n8n Webhook Ready) -->
+    <div class="lg:col-span-7">
+      <form
+        id="lead-form"
+        data-webhook={siteConfig.contact.webhookUrl}
+        class="rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-sm sm:p-8"
+      >
+        <h3 class="text-lg font-semibold text-slate-900">Formularz szybkiego kontaktu</h3>
+        <p class="mt-1 text-sm text-slate-500">
+          Zostaw numer telefonu lub e-mail — oddzwonimy lub odpiszemy z propozycją terminu.
+        </p>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="name" class="block text-sm font-medium text-slate-700">Imię i nazwisko</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              placeholder="Jan Kowalski"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20"
+            />
+          </div>
+
+          <div>
+            <label for="phone" class="block text-sm font-medium text-slate-700">Telefon *</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              required
+              placeholder="+48 600 000 000"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20"
+            />
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="email" class="block text-sm font-medium text-slate-700">E-mail (opcjonalnie)</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="jan@przyklad.pl"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20"
+            />
+          </div>
+
+          <div>
+            <label for="service" class="block text-sm font-medium text-slate-700">Rodzaj sprawy</label>
+            <select
+              id="service"
+              name="service"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20"
+            >
+              {siteConfig.contact.serviceOptions.map((opt) => <option value={opt}>{opt}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label for="message" class="block text-sm font-medium text-slate-700">Krótki opis sprawy</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="4"
+            placeholder="Napisz w kilku zdaniach, czego dotyczy sprawa..."
+            class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20"
+          ></textarea>
+        </div>
+
+        <div class="mt-4 flex items-start gap-2.5">
+          <input
+            id="rodoConsent"
+            name="rodoConsent"
+            type="checkbox"
+            required
+            class="mt-1 h-4 w-4 rounded border-slate-300 text-amber-700 focus:ring-amber-600"
+          />
+          <label for="rodoConsent" class="text-xs leading-relaxed text-slate-600">
+            Wyrażam zgodę na przetwarzanie moich danych osobowych w celu udzielenia odpowiedzi na zapytanie zgodnie z{" "}
+            <a href="/polityka-prywatnosci" class="font-medium text-slate-900 underline">
+              Polityką prywatności
+            </a>
+            .
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          id="submit-btn"
+          class="mt-6 w-full rounded-xl px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 sm:text-base cursor-pointer"
+          style="background-color: var(--brand-primary);"
+        >
+          Wyślij zapytanie
+        </button>
+
+        <p id="form-status" class="mt-3 hidden rounded-xl p-3 text-sm font-medium"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById("lead-form") as HTMLFormElement | null;
+  const statusEl = document.getElementById("form-status");
+  const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement | null;
+
+  if (form && statusEl && submitBtn) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const webhookUrl = form.dataset.webhook || "";
+      const formData = new FormData(form);
+
+      const payload = {
+        name: String(formData.get("name") || ""),
+        phone: String(formData.get("phone") || ""),
+        email: String(formData.get("email") || ""),
+        service: String(formData.get("service") || ""),
+        message: String(formData.get("message") || ""),
+        rodoConsent: formData.get("rodoConsent") === "on",
+        sourceUrl: window.location.href,
+        submittedAt: new Date().toISOString(),
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Wysyłanie...";
+
+      try {
+        if (webhookUrl) {
+          const res = await fetch(webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error("Błąd wysyłki");
+        } else {
+          // Demo preview mode when n8n webhook is not connected yet
+          await new Promise((r) => setTimeout(r, 450));
+        }
+
+        statusEl.textContent =
+          "Dziękujemy! Twoje zgłoszenie zostało przyjęte. Skontaktujemy się wkrótce.";
+        statusEl.className = "mt-3 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800";
+        form.reset();
+      } catch {
+        statusEl.textContent =
+          "Nie udało się wysłać formularza. Prosimy o kontakt telefoniczny.";
+        statusEl.className = "mt-3 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Wyślij zapytanie";
+      }
+    });
+  }
+</script>
